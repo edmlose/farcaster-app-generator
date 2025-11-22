@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Mini App Meme Generator</title>
+  <style>
+    body { font-family: Arial; text-align: center; }
+    canvas { border: 1px solid #ccc; margin-top: 20px; }
+    input, textarea { margin: 10px; padding: 8px; width: 300px; }
+    button { padding: 10px 20px; margin: 10px; }
+  </style>
+</head>
+<body>
+  <h1>Mini App Meme Generator</h1>
+  <input type="file" id="template" accept="image/*" />
+  <br/>
+  <textarea id="topText" placeholder="Top Text" rows="2" cols="30"></textarea>
+  <textarea id="bottomText" placeholder="Bottom Text" rows="2" cols="30"></textarea>
+  <br/>
+  <button onclick="generateMeme()">Generate Meme</button>
+  <button onclick="downloadMeme()">Download</button>
+  <canvas id="memeCanvas" width="500" height="500"></canvas>
+
+  <script>
+    const canvas = document.getElementById('memeCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function generateMeme() {
+      const fileInput = document.getElementById('template');
+      const topText = document.getElementById('topText').value;
+      const bottomText = document.getElementById('bottomText').value;
+
+      if (!fileInput.files[0]) {
+        alert("Silakan unggah template gambar terlebih dahulu!");
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+          // Teks atas
+          ctx.font = "30px Impact";
+          ctx.fillStyle = "white";
+          ctx.strokeStyle = "black";
+          ctx.lineWidth = 2;
+          ctx.textAlign = "center";
+          ctx.fillText(topText, canvas.width/2, 40);
+          ctx.strokeText(topText, canvas.width/2, 40);
+
+          // Teks bawah
+          ctx.fillText(bottomText, canvas.width/2, canvas.height - 20);
+          ctx.strokeText(bottomText, canvas.width/2, canvas.height - 20);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(fileInput.files[0]);
+    }
+
+    function downloadMeme() {
+      const link = document.createElement('a');
+      link.download = 'meme.png';
+      link.href = canvas.toDataURL();
+      link.click();
+    }
+  </script>
+</body>
+</html>
